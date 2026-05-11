@@ -1,0 +1,37 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using InsurancePOC.API.Models;
+
+namespace InsurancePOC.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class ClaimController : ControllerBase
+    {
+        private static List<Claim> claims = new List<Claim>();
+
+        [HttpGet]
+        public IActionResult GetClaims() => Ok(claims);
+
+        [HttpPost]
+        public IActionResult AddClaim(Claim claim)
+        {
+            claim.Id = claims.Count + 1;
+            claim.Status = "Pending";
+            claims.Add(claim);
+            return Ok(claim);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{id}/approve")]
+        public IActionResult Approve(int id)
+        {
+            var claim = claims.FirstOrDefault(x => x.Id == id);
+            if (claim == null) return NotFound();
+
+            claim.Status = "Approved";
+            return Ok(claim);
+        }
+    }
+}
